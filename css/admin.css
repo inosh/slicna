@@ -348,3 +348,7 @@
 .fees-table td:not(.main-col) { white-space: nowrap; }
 .fees-table th:nth-child(2), .fees-table td:nth-child(2) { text-align: right; padding-right: 28px; }
 .fees-table td:last-child { width: 1%; }
+/* Confirmation dialogs: what else a delete removes, in bold (e.g. an event with registrations). */
+.confirm-warning { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fdecea; color: #8a1f17; line-height: 1.45; }
+/* Membership Settings: two buttons beside a section heading (Edit limit, Send due reminders now). */
+.settings-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
