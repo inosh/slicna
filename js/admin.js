@@ -81,12 +81,13 @@
   }
 
   // Resolves true if the user confirms, false if they cancel or press Escape.
-  function confirmDialog({ title, message, confirmText = 'Confirm', danger = false }) {
+  // warning (optional): shown in bold under the message, e.g. what else a delete removes.
+  function confirmDialog({ title, message, warning, confirmText = 'Confirm', danger = false }) {
     return new Promise((resolve) => {
       const dialog = makeDialog('admin-dialog-sm');
       dialog.innerHTML = `
         <div class="dialog-head"><h2>${esc(title)}</h2></div>
-        <div class="dialog-body"><p class="confirm-message">${esc(message)}</p></div>
+        <div class="dialog-body"><p class="confirm-message">${esc(message)}</p>${warning ? `<p class="confirm-warning"><strong>${esc(warning)}</strong></p>` : ''}</div>
         <div class="dialog-foot">
           <button type="button" class="btn btn-light" data-answer="no">Cancel</button>
           <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-teal'}" data-answer="yes">${esc(confirmText)}</button>
@@ -578,9 +579,12 @@
         });
         if (ok) { toast('Changes saved.'); reload(); }
       } else if (row && e.target.closest('[data-delete]')) {
+        // A section can word its own confirmation (config.deleteConfirm(row) -> { message, warning }).
+        const custom = config.deleteConfirm ? config.deleteConfirm(row) : null;
         const ok = await confirmDialog({
           title: 'Delete ' + config.singular + '?',
-          message: `"${nameOf(row)}" will be removed from the website${config.deleteNote ? '\n\n' + config.deleteNote : ''}.\n\nThis cannot be undone.`,
+          message: custom ? custom.message : `"${nameOf(row)}" will be removed from the website${config.deleteNote ? '\n\n' + config.deleteNote : ''}.\n\nThis cannot be undone.`,
+          warning: custom ? custom.warning : undefined,
           confirmText: 'Delete',
           danger: true,
         });

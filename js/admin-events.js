@@ -470,7 +470,18 @@
       get fields() { return fields(); },
       form: { extra: eventExtras, onMount: mountEventForm, validate: validateEventForm, wide: true },
       confirmAdd: 'It will appear on the public website straight away. If the status is "Registration Open", people can register.',
-      deleteNote: 'Events that already have registrations cannot be deleted',
+      // As on SLNA: an event with registrations can be deleted, with a bold warning that they go too
+      // (their payment slips as well).
+      deleteConfirm: (r) => {
+        const n = Number(r.registrations_total) || 0;
+        const files = [r.photo_url && 'poster', r.attachment_url && 'brochure'].filter(Boolean);
+        const message = `"${r.title}" will be removed from the website${files.length ? `, along with its ${files.join(' and ')}` : ''}.`;
+        if (!n) return { message: `${message}\n\nThis cannot be undone.` };
+        return {
+          message,
+          warning: `This event has ${n} registration${n === 1 ? '' : 's'}. Deleting it also permanently deletes ${n === 1 ? 'that registration and its payment slip' : `all ${n} registrations and their payment slips`}. This cannot be undone.`,
+        };
+      },
       // One-click registration switch for upcoming CPD events: Opening Soon -> Open -> Closed.
       belowActions: [{
         // Closed because the seats were filled: reopen with more seats.

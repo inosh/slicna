@@ -952,8 +952,12 @@
         </div>
 
         <div class="admin-card-head" style="margin-top:28px"><div><h2>Renewal reminder emails</h2>
-          <p>A daily scheduled job sends reminders (${s.notice_days} and 7 days before expiry, on expiry, 14 days before the grace period ends, and when a membership lapses). You can also run it now.</p></div>
-          <button type="button" class="btn btn-teal btn-sm" data-run>Send due reminders now</button></div>
+          <p>A daily scheduled job sends up to four reminders: ${s.notice_days} and 7 days before expiry, on expiry, and a final one 14 days before the grace period ends. When more are due than the daily limit allows, the most urgent go first and the rest follow on the next days. You can also run it now.</p></div>
+          <div class="settings-head-actions">
+            <button type="button" class="btn btn-light btn-sm" data-edit-reminder-limit>Edit limit</button>
+            <button type="button" class="btn btn-teal btn-sm" data-run>Send due reminders now</button>
+          </div></div>
+        ${dl([['Daily limit', Number(s.reminder_daily_limit) === 0 ? 'Reminders paused (0 a day)' : `${s.reminder_daily_limit ?? 75} reminder emails a day`]])}
         ${s.email_configured ? '<p class="callout">Email sending is switched on.</p>' : '<p class="callout callout-warn"><strong>Email sending is not set up yet.</strong> Reminders and notifications are logged but not sent until a Resend API key is added to the backend. Meanwhile, use "Renewal Reminder" on a member to copy their link and send it by WhatsApp or SMS.</p>'}
         <div data-run-result></div>`;
 
@@ -1010,6 +1014,22 @@
         if (ok) { toast('Event bank details saved.'); load(); }
       };
 
+      card.querySelector('[data-edit-reminder-limit]').onclick = async () => {
+        const ok = await openForm({
+          title: 'Reminder daily limit',
+          fields: [
+            { name: 'membership_reminder_daily_limit', label: 'Reminder emails per day', type: 'number', min: 0, step: 1, required: true,
+              hint: 'Resend\'s free plan sends 100 emails a day in all, including application, registration and contact emails, so keep this below 100 (75 leaves room for the rest). 0 pauses reminders.' },
+          ],
+          values: { membership_reminder_daily_limit: s.reminder_daily_limit ?? 75 },
+          saveLabel: 'Save limit',
+          confirmTitle: 'Change the daily limit?',
+          confirmMessage: (fd) => `At most ${fd.get('membership_reminder_daily_limit')} reminder emails will be sent a day, starting with the next run.`,
+          submit: (fd) => api('PUT', `${BASE}/settings`, fd),
+        });
+        if (ok) { toast('Reminder limit saved.'); load(); }
+      };
+
       card.querySelector('[data-edit-renewals]').onclick = async () => {
         const ok = await openForm({
           title: 'Renewal settings',
@@ -1027,12 +1047,12 @@
       };
 
       card.querySelector('[data-run]').onclick = async () => {
-        if (!(await confirmDialog({ title: 'Send due reminders now?', message: 'Members whose reminder is due today and hasn\'t been sent will get it now. Members are never sent the same reminder twice.', confirmText: 'Send reminders' }))) return;
+        if (!(await confirmDialog({ title: 'Send due reminders now?', message: 'Members whose reminder is due today and hasn\'t been sent will get it now, up to today\'s daily limit. Members are never sent the same reminder twice.', confirmText: 'Send reminders' }))) return;
         const out = card.querySelector('[data-run-result]');
         out.innerHTML = '<p class="admin-muted">Running…</p>';
         try {
           const r = await api('POST', `${BASE}/reminders/run`);
-          out.innerHTML = `<p class="callout" style="margin-top:12px">Checked ${r.checked} annual members: ${r.sent} sent, ${r.skipped} skipped, ${r.failed} failed.</p>
+          out.innerHTML = `<p class="callout" style="margin-top:12px">Checked ${r.checked} annual members: ${r.sent} sent, ${r.skipped} skipped, ${r.failed} failed.${r.deferred ? ` ${r.deferred} more will be sent on the next days (daily limit ${r.limit}).` : ''}</p>
             ${r.details.length ? `<ul class="history-list">${r.details.map((d) => `<li><strong>${esc(d.membership_number)}</strong> · ${esc(REMINDER_KINDS[d.kind] || d.kind)} · ${esc(d.status)}${d.detail ? ' · ' + esc(d.detail) : ''}</li>`).join('')}</ul>` : ''}`;
         } catch (err) {
           out.innerHTML = '';
