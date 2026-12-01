@@ -441,16 +441,54 @@
     }
     let rows = [];
 
+    // Sorting, as on SLNA: Number and Member are sortable; every tab starts by
+    // membership number, highest first, and keeps its own choice. Numbers
+    // ("GM 0074/26") compare by their number part, then category, so the
+    // prefix doesn't jumble the order; names sort A-Z first.
+    const sortStates = {};
+    const sortState = () => (sortStates[filters.state] = sortStates[filters.state] || { key: 'number', dir: -1 });
+    const numberPart = (v) => { const m = /\d+/.exec(v || ''); return m ? Number(m[0]) : -1; };
+    function sortedRows() {
+      const { key, dir } = sortState();
+      return rows.slice().sort((a, b) => {
+        if (key === 'number') {
+          return (numberPart(a.membership_number) - numberPart(b.membership_number)) * dir
+            || String(a.membership_number).localeCompare(String(b.membership_number), undefined, { numeric: true }) * dir;
+        }
+        return String(a.name_with_initials || '').localeCompare(String(b.name_with_initials || ''), undefined, { sensitivity: 'base' }) * dir;
+      });
+    }
+    const sortTh = (key, label) => {
+      const s = sortState();
+      const active = s.key === key;
+      return `<th class="sortable-th" data-sort-key="${key}" aria-sort="${active ? (s.dir === 1 ? 'ascending' : 'descending') : 'none'}"><button type="button">${label}<span class="sort-arrow${active ? ' is-active' : ''}" aria-hidden="true">${active ? (s.dir === 1 ? '▲' : '▼') : '⇕'}</span></button></th>`;
+    };
+    listEl.addEventListener('click', (e) => {
+      const th = e.target.closest('th[data-sort-key]');
+      if (!th) return;
+      const s = sortState();
+      if (s.key === th.dataset.sortKey) s.dir *= -1;
+      else { s.key = th.dataset.sortKey; s.dir = s.key === 'number' ? -1 : 1; }
+      renderList();
+    });
+
     async function load() {
       listEl.innerHTML = '<p class="admin-muted">Loading…</p>';
       try {
         rows = await api('GET', `${BASE}/members${query({ state: filters.state, category: filters.category, record: filters.record, q: filters.q })}`);
         updateCounts();
+        renderList();
+      } catch (err) {
+        listEl.innerHTML = `<p class="admin-empty">${esc(err.message)}</p>`;
+      }
+    }
+
+    function renderList() {
         listEl.innerHTML = rows.length ? `
           <p class="admin-muted">${rows.length} member${rows.length === 1 ? '' : 's'}</p>
           <div class="admin-table-wrap"><table class="admin-table">
-            <thead><tr><th>Number</th><th>Member</th><th>Category</th><th>Valid until</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
-            <tbody>${rows.map((m) => `
+            <thead><tr>${sortTh('number', 'Number')}${sortTh('name', 'Member')}<th>Category</th><th>Valid until</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>${sortedRows().map((m) => `
               <tr class="is-clickable" data-id="${m.id}" tabindex="0">
                 <td style="white-space:nowrap">${esc(m.membership_number)}</td>
                 <td class="main-col">${esc(m.name_with_initials)}${legacyChip(m)}<div class="admin-muted">${memberSub(m)}</div></td>
@@ -460,9 +498,6 @@
                 <td><div class="row-actions">${rowActions(m)}</div></td>
               </tr>`).join('')}</tbody>
           </table></div>` : '<p class="admin-empty">No members here yet.</p>';
-      } catch (err) {
-        listEl.innerHTML = `<p class="admin-empty">${esc(err.message)}</p>`;
-      }
     }
     const reload = () => { load(); loadTiles(); A.refreshBadges(); };
 

@@ -352,3 +352,33 @@
 .confirm-warning { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #fdecea; color: #8a1f17; line-height: 1.45; }
 /* Membership Settings: two buttons beside a section heading (Edit limit, Send due reminders now). */
 .settings-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Events and Registrations tables: fees and registration counts in normal (readable) text. */
+.admin-table .fee-text { color: var(--ink); font-size: 13.5px; line-height: 1.4; }
+.status-reg .reg-total { margin-top: 4px; font-size: 13px; color: var(--ink); white-space: nowrap; }
+.admin-table .reg-count-col { min-width: 140px; white-space: nowrap; }
+.admin-table .reg-count-col .reg-total { color: var(--ink); }
+.admin-table .reg-count-col .admin-muted { margin-top: 2px; font-size: 13px; }
+/* One event's registrations: the table sits on a light panel with a tinted header so the
+   rows stand out from the white window; non-members' rows are tinted, as on SLNA. */
+.reg-list-wrap { background: var(--paper-2, #f3f1ec); border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
+.reg-list { background: #fff; border-radius: 8px; overflow: hidden; }
+.reg-list thead th { background: var(--mint-2); color: var(--teal-ink); }
+.reg-list tbody td { border-bottom: 1px solid var(--line); }
+.reg-list tbody tr.reg-row-nonmember td { background: #fff8e1; }
+.reg-list tbody tr.reg-row-foreign td { background: #eaf3fb; }
+.reg-list tbody tr.is-clickable:hover td { background: var(--mint-2); }
+.reg-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 4px 0 8px; font-size: 13px; color: var(--ink-2); }
+.reg-key { display: inline-block; width: 14px; height: 14px; margin-right: 5px; border-radius: 4px; border: 1px solid var(--line); vertical-align: -2px; }
+.reg-key-member { background: #fff; }
+.reg-key-nonmember { background: #fff8e1; }
+.reg-key-foreign { background: #eaf3fb; }
+/* Sortable column headers (Members): a neutral icon until active, then up or down. */
+.admin-table th.sortable-th { padding: 0; }
+.admin-table th.sortable-th button { display: inline-flex; align-items: center; gap: 6px; width: 100%; padding: 8px 10px; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; text-align: left; }
+.admin-table th.sortable-th button:hover, .admin-table th.sortable-th[aria-sort="ascending"] button, .admin-table th.sortable-th[aria-sort="descending"] button { color: var(--teal-ink); }
+.sort-arrow { font-size: 11px; opacity: .55; }
+.sort-arrow.is-active { opacity: 1; }
+/* One event's registrations: details on the left, fees on the right of the same row (wraps on narrow screens). */
+.reg-event-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
+.reg-event-row p { margin: 0; }
+.reg-event-row .reg-event-fees { text-align: right; margin-left: auto; }

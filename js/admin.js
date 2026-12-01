@@ -944,22 +944,22 @@
         }
 
         albumsPanel = resourcePanel(main, {
-          title: 'Albums', intro: 'Albums appear as filters on the Gallery page, in display order. Use "Photos & videos" to add or remove an album\'s photos and videos.',
+          title: 'Albums', intro: 'Albums appear on the Gallery page newest first, by their date (albums without a date come last). Use "Photos & videos" to add or remove an album\'s photos and videos, and to set their order.',
           endpoint: '/albums', singular: 'album',
           deleteNote: 'along with all of its photos and videos',
           onDelete: () => { photosHost.innerHTML = ''; },
           columns: [
             { label: 'Cover', html: (r) => thumb(r.cover_photo) },
-            { label: 'Order', html: (r) => esc(r.display_order) },
             { label: 'Album', html: (r) => `${esc(r.title)}${r.news_title ? '<div class="admin-muted">From a news article</div>' : ''}`, main: true },
+            { label: 'Date', html: (r) => (r.event_date ? `<span class="date-cell">${esc(fmtDate(r.event_date))}</span>` : '<span class="admin-muted">No date</span>') },
             { label: 'Items', html: (r) => esc((r.photos || []).length) },
           ],
           rowActions: [{ label: 'Photos & videos', onClick: showPhotos }],
-          defaults: (rows) => ({ display_order: nextOrder(rows) }),
+          // Albums are ordered by date, newest first, so a new album starts dated today.
+          defaults: () => ({ event_date: today() }),
           fields: [
             { name: 'title', label: 'Title', required: true, max: 200 },
-            { name: 'event_date', label: 'Date', type: 'date', half: true },
-            orderField,
+            { name: 'event_date', label: 'Date', type: 'date', half: true, hint: 'Sets its place in the Gallery: newest first.' },
             { name: 'description', label: 'Description', type: 'textarea', rows: 3, max: 2000 },
           ],
           addOnlyFields: [
@@ -1114,6 +1114,9 @@
   // ---------- Shell: navigation, user menu, password ----------
 
   const GROUPS = { membership: 'Membership', events: 'Events & CPD', messages: 'Messages', content: 'Website content' };
+  // Website content menu order; anything not listed follows in the order it was added.
+  const CONTENT_ORDER = ['news', 'gallery', 'journals', 'leadership', 'community', 'about'];
+  const navRank = (key) => (CONTENT_ORDER.includes(key) ? CONTENT_ORDER.indexOf(key) : CONTENT_ORDER.length);
   Object.values(SECTIONS).forEach((s) => { s.group = s.group || 'content'; });
 
   // Lets js/admin-membership.js and js/admin-events.js add their sections before the page starts.
@@ -1135,12 +1138,16 @@
     main.innerHTML = `<h1>${esc(section.label)}</h1><p class="admin-intro">${esc(section.intro || 'Changes you save here appear on the public website straight away.')}</p>`;
     section.render(main);
     history.replaceState(null, '', '#' + key);
+    // The menu's red counts follow what the section now shows (new applications,
+    // registrations and messages arrive while the panel is open).
+    refreshBadges();
   }
 
   function renderNav() {
     const nav = document.getElementById('admin-nav');
     nav.innerHTML = Object.entries(GROUPS).map(([group, label]) => {
       const items = Object.entries(SECTIONS).filter(([, s]) => s.group === group);
+      if (group === 'content') items.sort(([a], [b]) => navRank(a) - navRank(b));
       if (!items.length) return '';
       return `<p class="admin-nav-group">${esc(label)}</p>` + items.map(([key, s]) =>
         `<button type="button" data-key="${key}">${esc(s.label)}<span class="nav-badge" data-badge="${key}" hidden></span><small>${esc(s.sub)}</small></button>`).join('');
@@ -1221,7 +1228,9 @@
   // Start once every admin script (including admin-membership.js) has registered its sections.
   document.addEventListener('DOMContentLoaded', () => {
     renderNav();
-    show(window.location.hash.slice(1));
-    refreshBadges();
+    show(window.location.hash.slice(1)); // also refreshes the menu counts
+    // Keep the counts current while the panel is open (only while this tab is visible).
+    setInterval(() => { if (document.visibilityState === 'visible') refreshBadges(); }, 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshBadges(); });
   });
 })();

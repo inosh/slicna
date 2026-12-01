@@ -437,9 +437,9 @@
       { label: 'Date / Location', html: (r) => `<span class="date-cell">${esc(dateRange(r))}</span>${r.location ? `<div class="admin-muted location-cell">${esc(r.location)}</div>` : ''}` },
       { label: 'CPD', cpdOnly: true, html: (r) => (r.category === 'cpd' && r.cpd_points != null ? `${esc(Number(r.cpd_points))}<span class="admin-muted"> pts</span>` : '<span class="admin-muted">—</span>') },
       { label: 'Audience', cpdOnly: true, html: (r) => (r.category === 'cpd' ? esc(AUDIENCE_SHORT[r.audience] || r.audience) : '<span class="admin-muted">—</span>') },
-      { label: 'Fee', cpdOnly: true, html: (r) => (r.category === 'cpd' ? `<span class="admin-muted fee-text" title="${esc(feeTitle(r))}">${esc(feeText(r))}</span>${(r.foreign || []).length ? `<div class="admin-muted" title="${esc(feeTitle(r))}">+ foreign</div>` : ''}` : '<span class="admin-muted">—</span>') },
+      { label: 'Fee', cpdOnly: true, html: (r) => (r.category === 'cpd' ? `<span class="fee-text" title="${esc(feeTitle(r))}">${esc(feeText(r))}</span>${(r.foreign || []).length ? `<div class="admin-muted" title="${esc(feeTitle(r))}">+ foreign</div>` : ''}` : '<span class="admin-muted">—</span>') },
       { label: 'Status / Registrations', html: (r) => `<div class="status-reg">${seatsFilled(r) ? chip('rejected', 'Seats Filled') : shortChip(r)}${regMode(r) === 'online'
-        ? `<div class="admin-muted">${r.registrations_total} registration${r.registrations_total === 1 ? '' : 's'}</div>${hasSeats(r) ? `<div class="admin-muted${seatsTaken(r) >= r.seat_limit ? ' seats-full' : ''}" title="${r.seat_hard_stop ? 'Closes automatically when full' : 'Stays open when full'}">${esc(seatsText(r))}</div>${r.seat_hard_stop ? `<div class="admin-muted${seatsTaken(r) >= r.seat_limit ? ' seats-full' : ''}">auto-close</div>` : ''}` : ''}`
+        ? `<div class="reg-total">${r.registrations_total} registration${r.registrations_total === 1 ? '' : 's'}</div>${hasSeats(r) ? `<div class="admin-muted${seatsTaken(r) >= r.seat_limit ? ' seats-full' : ''}" title="${r.seat_hard_stop ? 'Closes automatically when full' : 'Stays open when full'}">${esc(seatsText(r))}</div>${r.seat_hard_stop ? `<div class="admin-muted${seatsTaken(r) >= r.seat_limit ? ' seats-full' : ''}">auto-close</div>` : ''}` : ''}`
         : regMode(r) === 'external' ? '<div class="admin-muted">Registers elsewhere</div>' : ''}</div>` },
     ];
 
@@ -600,8 +600,8 @@
               <td class="main-col">${esc(e.title)}<div class="admin-muted">${esc(e.event_type)}</div></td>
               <td>${e.cpd_points != null ? `${esc(Number(e.cpd_points))}<span class="admin-muted"> pts</span>` : '<span class="admin-muted">—</span>'}</td>
               <td><div class="status-reg">${shortChip(e)}</div></td>
-              <td><span class="admin-muted fee-text" title="${esc(feeTitle(e))}">${esc(feeText(e))}</span></td>
-              <td>${regCounts(e)}</td>
+              <td><span class="fee-text" title="${esc(feeTitle(e))}">${esc(feeText(e))}</span></td>
+              <td class="reg-count-col">${regCounts(e)}</td>
               <td><div class="row-actions"><button type="button" class="btn ${e.registrations_pending ? 'btn-teal' : 'btn-light'} btn-xs" data-open>${e.registrations_pending ? `Review ${e.registrations_pending}` : 'Open'}</button></div></td>
             </tr>`).join('')}</tbody>
         </table></div>` : '<p class="admin-empty">No CPD events here.</p>';
@@ -631,8 +631,9 @@
     load();
   }
 
+  // Two lines: the total, then how many are waiting for review (lighter).
   const regCounts = (e) => (e.registrations_total
-    ? `<b>${e.registrations_total}</b> · ${e.registrations_confirmed} confirmed${e.registrations_pending || e.registrations_rejected ? `<div class="admin-muted">${[e.registrations_pending && `<b>${e.registrations_pending}</b> to review`, e.registrations_rejected && `${e.registrations_rejected} rejected`].filter(Boolean).join(' · ')}</div>` : ''}`
+    ? `<div class="reg-total"><b>${e.registrations_total}</b> registration${e.registrations_total === 1 ? '' : 's'}</div>${e.registrations_pending ? `<div class="admin-muted">${e.registrations_pending} to review</div>` : ''}`
     : '<span class="admin-muted">None yet</span>');
 
   // One event's registrations: event details, status tabs with counts, search,
@@ -649,8 +650,7 @@
     const foreign = (event.foreign || []).length ? ` · Foreign: <b>${esc(foreignText(event))}</b>` : '';
     view.body.innerHTML = `
       <div class="reg-event-summary">
-        <p>${facts} ${eventChip(event)}</p>
-        <p>Event fee: ${fees}${foreign}</p>
+        <div class="reg-event-row"><p>${facts} ${eventChip(event)}</p><p class="reg-event-fees">Event fee: ${fees}${foreign}</p></div>
         ${hasSeats(event) ? `<p>Seats: <b>${esc(seatsText(event))}</b>${seatsFilled(event) ? ' · registration closed automatically (full)' : event.seat_hard_stop ? ' · closes automatically when full' : ''}</p>` : ''}
       </div>
       <div data-filters></div>
@@ -679,11 +679,13 @@
       try {
         const rows = await api('GET', `${BASE}/registrations${query({ status: filters.status, event_id: event.id, q: filters.q })}`);
         updateCounts();
+        // As on SLNA, non-members' rows are tinted (and foreign participants'), members' stay white.
+        const rowKind = (r) => (r.registrant_type === 'foreign' ? ' reg-row-foreign' : r.membership_number ? '' : ' reg-row-nonmember');
         listEl.innerHTML = rows.length ? `
-          <div class="admin-table-wrap"><table class="admin-table reg-list">
+          <div class="admin-table-wrap reg-list-wrap"><table class="admin-table reg-list">
             <thead><tr><th>Registrant</th><th>NIC / Passport · Email</th><th>Registered as</th><th>Fee</th><th>Paid by</th><th>Slip</th><th>Status</th></tr></thead>
             <tbody>${rows.map((r) => `
-              <tr class="is-clickable" data-id="${r.id}" tabindex="0">
+              <tr class="is-clickable${rowKind(r)}" data-id="${r.id}" tabindex="0">
                 <td class="main-col">${esc(r.full_name)}<div class="admin-muted">${esc(r.reference_number)} · ${esc(fmtDate(r.created_at))}</div></td>
                 <td>${esc(r.nic_number)}<div class="admin-muted">${esc(r.email)}</div></td>
                 <td>${r.membership_number ? `${esc(r.membership_number)}<div class="admin-muted">${esc(REGISTERED_AS[r.fee_category])}${r.member_id ? '' : ' · not in register'}</div>` : r.registrant_type === 'foreign' ? `${esc(REGISTERED_AS[r.fee_category])}${r.country ? `<div class="admin-muted">${esc(r.country)}</div>` : ''}` : 'Non-member'}</td>

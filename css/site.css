@@ -568,7 +568,9 @@ table.data tfoot .num { color: #fff; }
   .event-detail.poster-landscape .event-facts-card .fee-list li:nth-child(odd) { border-right: 0; }
   .event-detail.poster-landscape .event-facts-card .fee-list li { padding: 7px 0; }
 }
-.event-info { display: grid; gap: 24px; min-width: 0; }
+.event-info { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; }
+/* Long links (Google Forms, Zoom) in the event text wrap instead of widening the page on phones. */
+.event-info .prose { overflow-wrap: anywhere; }
 .event-poster { position: sticky; top: 104px; display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-l); overflow: hidden; background: var(--paper-2); cursor: zoom-in; box-shadow: var(--shadow-1); }
 /* The poster at its own shape: no letterbox. */
 .event-poster img { display: block; width: 100%; height: auto; }
