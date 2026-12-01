@@ -352,6 +352,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderCategoryChoices();
   const restored = restoreDraft();
   if (!form.payment_date.value) form.payment_date.value = MS.today();
+  form.payment_date.max = MS.today(); // the date paid can't be in the future
   const startCategory = MS.CATEGORIES[fromUrl] ? fromUrl : typeof restored === 'string' ? restored : null;
   if (startCategory) {
     const radio = form.querySelector(`input[name="category"][value="${startCategory}"]`);

@@ -118,6 +118,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('payment-paid').hidden = !paid;
     $('payment-free').hidden = paid;
     $('payment_date').required = paid;
+    // As on the membership forms: the date paid starts as today, and can't be in the future.
+    $('payment_date').max = MS.today();
+    if (paid && !$('payment_date').value) $('payment_date').value = MS.today();
     $('receipt').required = paid;
     if (paid) {
       $('amount-due').textContent = SLICNA.formatMoney(fee, currency);
