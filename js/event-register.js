@@ -237,6 +237,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('full_name').addEventListener('input', syncCert);
   syncCert();
 
+  // ---------- Designation ----------
+  // "Other" shows a box to type the designation in (that is what gets saved).
+
+  const syncDesignation = () => {
+    const isOther = $('designation').value === 'Other';
+    $('designation-other-field').hidden = !isOther;
+    $('designation_other').required = isOther;
+  };
+  $('designation').addEventListener('change', syncDesignation);
+  syncDesignation();
+
   MS.bindFilePreview($('receipt'));
 
   // ---------- Validation and submit ----------
