@@ -48,7 +48,7 @@ const SLICNA_FORMS = (() => {
         form.reset();
       } catch (err) {
         const message = err.notOpen
-          ? 'Online submissions are not open yet. Please call 071 338 5768 or email slicna2022@gmail.com.'
+          ? 'Online submissions are not open yet. Please call 071 338 5768 or email office@slicna.lk.'
           : err.message || 'Sorry, something went wrong. Please try again, or contact us by phone.';
         showStatus(status, 'error', message);
         const field = fieldFor(form, err.message);

@@ -282,6 +282,8 @@ p { margin: 0 0 1em; }
 .split { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(28px, 5vw, 72px); align-items: start; }
 .split-even { grid-template-columns: 1fr 1fr; align-items: center; }
 @media (max-width: 900px) { .split, .split-even { grid-template-columns: 1fr; } }
+/* Swaps the two columns on wide screens only; on phones they stay in page order. */
+@media (min-width: 901px) { .split-flip > :first-child { order: 2; } }
 .big-stat { font-family: var(--font-display); font-size: clamp(72px, 11vw, 132px); line-height: .9; font-weight: 500; color: var(--teal); letter-spacing: -.03em; }
 .big-stat small { font-size: .3em; color: var(--ink-2); letter-spacing: 0; margin-left: 6px; }
 .stat-row { display: flex; gap: 34px; flex-wrap: wrap; margin: 26px 0 30px; }
@@ -484,6 +486,9 @@ table.data tfoot .num { color: #fff; }
 .contact-tile .ico { width: 48px; height: 48px; border-radius: 14px; background: var(--mint); color: var(--teal); display: grid; place-items: center; flex-shrink: 0; }
 .contact-tile b { display: block; font-size: 16px; }
 .contact-tile span { font-size: 14px; color: var(--ink-2); word-break: break-word; }
+.contact-tile a.ico { text-decoration: none; transition: background .2s, color .2s; }
+.contact-tile a.ico:hover { background: var(--teal); color: #fff; }
+.contact-tile .contact-value { user-select: text; cursor: text; }
 
 /* ---------- Gallery ---------- */
 /* Gallery: masonry columns filled by js/gallery.js (each photo goes into the

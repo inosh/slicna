@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renewal_due: (m) => `Your membership expires on ${fmt(m.valid_until)}. You can renew now: your new year starts when the current one ends.`,
     grace: (m) => `Your membership expired on ${fmt(m.valid_until)}. You're in the grace period, so renew now to keep it without a break.`,
     lapsed: () => 'Your membership has lapsed. Renew now to reactivate it; your membership number stays the same.',
-    deactivated: () => 'Your membership is not active. Please contact SLICNA on 077 353 6178 or slicna2022@gmail.com.',
+    deactivated: () => 'Your membership is not active. Please contact SLICNA on 077 353 6178 or office@slicna.lk.',
   };
 
   // While a renewal or upgrade waits for verification, the card says so instead of "renew now".
