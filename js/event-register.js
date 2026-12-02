@@ -352,7 +352,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       <ul class="check-list">
         ${Number(result.amount_due) > 0 ? `<li>We'll check your payment of ${esc(SLICNA.formatMoney(result.amount_due, result.currency || 'LKR'))}.</li>` : ''}
         <li>You'll get an email at <strong>${esc(result.email)}</strong> once your place is confirmed.</li>
-        <li>Questions? Call 071 338 5768 or email slicna2022@gmail.com and quote your reference.</li>
+        <li>Questions? Call 071 338 5768 or email office@slicna.lk and quote your reference.</li>
       </ul>
       <p style="margin-top:22px"><a class="btn btn-teal" href="/pages/events.html">See other events</a></p>`;
     $('reg-done').hidden = false;
