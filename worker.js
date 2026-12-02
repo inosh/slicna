@@ -8,9 +8,10 @@
 // og:description and og:image (and a redirect to the real page).
 //
 // Real browsers are not affected: they always get env.ASSETS.fetch(request).
+// It also builds /sitemap.xml (see sitemap() below).
 
-const API_BASE = 'https://slicna-backend-production.up.railway.app/api';
-const BACKEND_ORIGIN = 'https://slicna-backend-production.up.railway.app';
+const API_BASE = 'https://api.slicna.lk/api';
+const BACKEND_ORIGIN = 'https://api.slicna.lk';
 const FALLBACK_IMAGE = '/images/slicna-logo.png';
 
 const CRAWLER_UA_PATTERN =
@@ -21,6 +22,7 @@ const VIDEO_RE = /\.(mp4|m4v|mov|webm|ogg|ogv)(\?|$)/i;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/sitemap.xml') return sitemap();
     const id = url.searchParams.get('id');
     const isCrawler = CRAWLER_UA_PATTERN.test(request.headers.get('user-agent') || '');
 
@@ -35,6 +37,39 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+// ---------- sitemap.xml (robots.txt points here), as on the SLNA site ----------
+// The public pages plus every news article and event, built from the backend
+// on each request (cached for an hour). Admin, form-only and template pages are
+// left out; addresses match the canonical links build-pages.js writes.
+const SITE_ORIGIN = 'https://slicna.lk';
+const SITEMAP_PAGES = [
+  '/', '/pages/about', '/pages/leadership', '/pages/community', '/pages/membership', '/pages/membership-apply',
+  '/pages/membership-status', '/pages/events', '/pages/cpd', '/pages/news', '/pages/gallery', '/pages/journal', '/pages/contact',
+];
+
+async function sitemap() {
+  const list = async (path) => {
+    try {
+      const data = await getJson(path);
+      return Array.isArray(data) ? data : [];
+    } catch (err) {
+      return []; // the static pages still go out if the backend is down
+    }
+  };
+  const [news, events] = await Promise.all([list('/news'), list('/events')]);
+  const day = (value) => (value ? String(value).slice(0, 10) : null);
+  const urls = [
+    ...SITEMAP_PAGES.map((p) => ({ loc: SITE_ORIGIN + p })),
+    ...news.map((n) => ({ loc: `${SITE_ORIGIN}/pages/news-detail?id=${n.id}`, lastmod: day(n.updated_at || n.published_at) })),
+    // Events have no "last updated" date (the event date can be in the future), so no lastmod.
+    ...events.map((e) => ({ loc: `${SITE_ORIGIN}/pages/event-detail?id=${e.id}` })),
+  ];
+  const body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + urls.map((u) => `<url><loc>${escapeHtml(u.loc)}</loc>${u.lastmod ? `<lastmod>${escapeHtml(u.lastmod)}</lastmod>` : ''}</url>`).join('\n')
+    + '\n</urlset>\n';
+  return new Response(body, { headers: { 'content-type': 'application/xml; charset=UTF-8', 'cache-control': 'public, max-age=3600' } });
+}
 
 async function getJson(path) {
   const res = await fetch(API_BASE + path);
