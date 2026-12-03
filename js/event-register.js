@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('check-btn').addEventListener('click', async () => {
     const number = $('membership_number').value.trim();
     if (!/^(LT|GM|OM|PM)\s*[/-]?\s*\d{1,4}\s*([/-]\s*(\d{2}|\d{4}))?$/i.test(number)) {
-      return memberResult('Enter your membership number like GM 0012/25: LT, GM, OM or PM and the number. The year is optional.', false);
+      return memberResult('Enter your membership number like GM 0012/25 or GM 0012: LT, GM, OM or PM and the number. The year is optional.', false);
     }
     const btn = $('check-btn');
     btn.disabled = true;

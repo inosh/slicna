@@ -7,6 +7,12 @@ compatibility_date = "2026-10-01"
 # It also builds /sitemap.xml. Every other request goes straight to the static files.
 main = "worker.js"
 
+# The site lives on slicna.lk only (as on SLNA). Without these, every deploy
+# switches the slicna.inoshmrt.workers.dev address (and its *-slicna preview
+# addresses) back on, overriding the dashboard toggles.
+workers_dev = false
+preview_urls = false
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"
