@@ -85,11 +85,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     ].filter(([, v]) => v);
     document.getElementById('spotlight').innerHTML = `
       <article class="spotlight${e.photo_url ? '' : ' spotlight-noimg'}">
-        ${e.photo_url ? `<a class="spotlight-media" href="/pages/event-detail.html?id=${encodeURIComponent(e.id)}"><img src="${SLICNA.media(e.photo_url)}" alt=""></a>` : ''}
+        ${e.photo_url ? `<div class="spotlight-media"><img src="${SLICNA.media(e.photo_url)}" alt=""></div>` : ''}
         <div class="spotlight-body">
           <p class="eyebrow">Next CPD event</p>
           <div class="event-tags">${SLICNA.cpdTag(e)}${SLICNA.typeTag(e)}${SLICNA.statusBadge(e)}</div>
-          <h2>${esc(e.title)}</h2>
+          <h2><a class="spotlight-link" href="/pages/event-detail.html?id=${encodeURIComponent(e.id)}">${esc(e.title)}</a></h2>
           ${e.summary ? `<p class="muted">${esc(e.summary)}</p>` : ''}
           <dl class="spotlight-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
           <div class="spotlight-actions">
