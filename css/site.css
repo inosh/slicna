@@ -869,7 +869,17 @@ table.data tfoot .num { color: #fff; }
 .choice { position: relative; display: block; cursor: pointer; }
 .choice input { position: absolute; opacity: 0; pointer-events: none; }
 .choice .choice-box { display: block; height: 100%; padding: 16px 18px; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--paper); transition: border-color .15s, background .15s; }
-.choice input:checked + .choice-box { border-color: var(--teal); background: var(--mint-2); box-shadow: 0 0 0 3px var(--mint); }
+/* Selected card: a solid teal border, a clearly tinted background and a tick
+   in the corner, so it stands apart from the plain cards around it. */
+.choice:hover .choice-box { border-color: var(--teal); }
+.choice input:checked + .choice-box { border-color: var(--teal); background: var(--mint); box-shadow: inset 0 0 0 1px var(--teal), 0 0 0 3px rgba(13, 107, 103, .18); }
+/* Room for the tick on every card, so the text doesn't move when one is chosen. */
+.choice-grid .choice .choice-box { padding-right: 44px; }
+.choice-grid .choice input:checked + .choice-box::after {
+  content: ""; position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
+.choice input:checked + .choice-box b { color: var(--teal-ink); }
 .choice input:focus-visible + .choice-box { outline: 3px solid var(--coral); outline-offset: 2px; }
 .choice-box b { display: block; font-size: 16px; }
 .choice-box .choice-meta { display: block; font-size: 13.5px; color: var(--ink-2); margin-top: 2px; }
