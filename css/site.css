@@ -533,7 +533,16 @@ table.data tfoot .num { color: #fff; }
 .spotlight { display: grid; grid-template-columns: minmax(0, 340px) 1fr; gap: clamp(20px, 4vw, 44px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: clamp(16px, 3vw, 28px); box-shadow: var(--shadow-1); }
 .spotlight-noimg { grid-template-columns: 1fr; }
 .spotlight-media { display: block; border-radius: var(--radius); overflow: hidden; background: var(--paper-2); align-self: center; }
-.spotlight-media img { display: block; width: 100%; height: auto; }
+.spotlight-media img { display: block; width: 100%; height: auto; transition: transform .4s ease; }
+/* The whole card opens the event (like the news cards): the title link stretches
+   over the card, and the buttons sit above it so Register still goes to the form. */
+.spotlight { position: relative; transition: transform .2s ease, box-shadow .2s ease; }
+.spotlight:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+.spotlight:hover .spotlight-media img { transform: scale(1.03); }
+.spotlight-link { color: inherit; text-decoration: none; }
+.spotlight-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.spotlight:hover .spotlight-link { color: var(--teal); }
+.spotlight-actions { position: relative; z-index: 1; }
 .spotlight-body h2 { font-size: clamp(24px, 3.2vw, 34px); margin: 10px 0 8px; }
 .spotlight-body .eyebrow { margin-bottom: 8px; }
 .spotlight-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 20px; margin: 18px 0 22px; }
