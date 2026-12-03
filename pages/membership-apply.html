@@ -47,8 +47,8 @@
             <div class="form-grid">
               <div class="field"><label for="title">Title</label>
                 <select id="title" name="title" required><option value="">Select title</option><option value="Prof.">Prof.</option><option value="Dr.">Dr.</option><option value="Mr.">Mr.</option><option value="Miss.">Miss.</option><option value="Mrs.">Mrs.</option></select></div>
-              <div class="field"><label>Sex</label>
-                <div class="inline-choices">
+              <div class="field"><label id="sex-label">Sex</label>
+                <div class="inline-choices" role="radiogroup" aria-labelledby="sex-label">
                   <label class="choice"><input type="radio" name="sex" value="Female" required><span class="choice-box">Female</span></label>
                   <label class="choice"><input type="radio" name="sex" value="Male"><span class="choice-box">Male</span></label>
                 </div></div>
