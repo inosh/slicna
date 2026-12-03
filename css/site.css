@@ -874,8 +874,17 @@ table.data tfoot .num { color: #fff; }
 .choice-box b { display: block; font-size: 16px; }
 .choice-box .choice-meta { display: block; font-size: 13.5px; color: var(--ink-2); margin-top: 2px; }
 .choice-box .choice-price { float: right; font-family: var(--font-display); font-size: 18px; color: var(--teal-ink); margin-left: 10px; }
+/* Small radio buttons (e.g. Sex): each shows a round radio dot and is as tall
+   as a text box, so it reads as something to click rather than a label. */
 .inline-choices { display: flex; gap: 10px; flex-wrap: wrap; }
-.inline-choices .choice .choice-box { padding: 10px 16px; }
+.inline-choices .choice { flex: 1 1 120px; }
+.inline-choices .choice .choice-box { display: flex; align-items: center; gap: 10px; padding: 13px 16px; font-size: 15.5px; font-weight: 600; }
+.inline-choices .choice-box::before {
+  content: ""; flex: none; width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--ink-3); background: var(--surface); transition: border-color .15s, box-shadow .15s;
+}
+.inline-choices .choice:hover .choice-box { border-color: var(--teal); }
+.inline-choices .choice input:checked + .choice-box::before { border-color: var(--teal); box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 10px var(--teal); }
 
 .file-field { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 16px; background: var(--paper); display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; }
 .file-field .file-preview { width: 84px; height: 84px; border-radius: 12px; background: var(--paper-2); display: grid; place-items: center; overflow: hidden; color: var(--ink-3); font-size: 11px; text-align: center; padding: 4px; }

@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /pages/admin
+Disallow: /pages/admin.html
 Disallow: /pages/admin-login
+Disallow: /pages/admin-login.html
 
 Sitemap: https://slicna.lk/sitemap.xml

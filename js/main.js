@@ -207,6 +207,27 @@ const SLICNA = (() => {
   // ?id=, so extras a visitor arrived with (?fbclid=…, ?utm_source=…) aren't passed on.
   // The preview (title, summary, image) comes from worker.js, which answers the
   // Facebook / WhatsApp link-preview bots.
+  // For search engines on news and event pages (as on SLNA), called once the
+  // item has loaded. build-pages.js gives these two templates no canonical
+  // link, because it depends on ?id=: this adds one with just the ?id= (no
+  // ?fbclid=… or ?utm_…), sets the page description from the item, and adds a
+  // schema.org block describing it (NewsArticle or Event).
+  function setPageSeo({ id, description, schema }) {
+    const canonical = `${location.origin}${location.pathname}?id=${encodeURIComponent(id)}`;
+    const tag = (selector, create) => document.head.querySelector(selector) || document.head.appendChild(create());
+    tag('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' })).href = canonical;
+    const text = String(description || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (text) tag('meta[name="description"]', () => Object.assign(document.createElement('meta'), { name: 'description' })).content = text;
+    if (schema) {
+      const script = tag('#item-schema', () => Object.assign(document.createElement('script'), { type: 'application/ld+json', id: 'item-schema' }));
+      script.textContent = JSON.stringify({ '@context': 'https://schema.org', ...schema, url: canonical });
+    }
+    return canonical;
+  }
+
+  // The association as publisher / organiser in schema.org blocks.
+  const ORGANIZATION = { '@type': 'Organization', name: 'Sri Lanka Intensive Care Nurses Association', alternateName: 'SLICNA', url: 'https://slicna.lk/', logo: 'https://slicna.lk/images/slicna-logo.png' };
+
   function shareHtml(title, id) {
     const url = `${location.origin}${location.pathname}?id=${encodeURIComponent(id)}`;
     const wa = `https://wa.me/?text=${encodeURIComponent(title ? `${title} - ${url}` : url)}`;
@@ -246,5 +267,5 @@ const SLICNA = (() => {
     document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
   });
 
-  return { escapeHtml, formatDate, parseDate, isUpcoming, formatPoints, formatMoney, typeTag, cpdTag, statusBadge, feeShort, eventRow, newsCard, paragraphs, richText, media, isVideo, coverHtml, cpdYears, shareHtml, CATEGORY_LABELS };
+  return { escapeHtml, formatDate, parseDate, isUpcoming, formatPoints, formatMoney, typeTag, cpdTag, statusBadge, feeShort, eventRow, newsCard, paragraphs, richText, media, isVideo, coverHtml, cpdYears, shareHtml, setPageSeo, ORGANIZATION, CATEGORY_LABELS };
 })();

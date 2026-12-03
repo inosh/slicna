@@ -115,6 +115,24 @@
     SLICNA.richText(document.getElementById('article-body'), item.body || item.summary, item.summary);
     document.getElementById('article-share').innerHTML = SLICNA.shareHtml(item.title, item.id);
 
+    // For search engines: canonical link, description and a NewsArticle block (see main.js).
+    const images = [item.photo_url, ...(item.photos || []).filter((p) => (p.media_type || 'image') === 'image').map((p) => p.url)]
+      .filter((u) => u && !SLICNA.isVideo(u)).slice(0, 3).map((u) => SLICNA_API.mediaUrl(u));
+    const published = item.published_at || item.event_date;
+    SLICNA.setPageSeo({
+      id: item.id,
+      description: item.summary || document.getElementById('article-body').textContent,
+      schema: {
+        '@type': 'NewsArticle',
+        headline: item.title,
+        image: images.length ? images : undefined,
+        datePublished: published || undefined,
+        dateModified: item.updated_at || published || undefined,
+        author: SLICNA.ORGANIZATION,
+        publisher: SLICNA.ORGANIZATION,
+      },
+    });
+
     if (item.photos && item.photos.length) {
       const album = albumHtml(item);
       const host = document.getElementById('article-album');

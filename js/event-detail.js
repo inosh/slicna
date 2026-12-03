@@ -92,6 +92,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('event-facts').innerHTML = facts
     .map(([k, v, wide]) => `<div${wide ? ' class="wide"' : ''}><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
 
+  // For search engines: canonical link, description and an Event block (see main.js).
+  const day = (d) => (d ? String(d).slice(0, 10) : undefined);
+  const localFees = isCpd ? event.fees.map((f) => Number(f.amount) || 0) : [];
+  SLICNA.setPageSeo({
+    id: event.id,
+    description: event.summary || document.getElementById('event-body').textContent,
+    schema: {
+      '@type': 'Event',
+      name: event.title,
+      startDate: day(event.event_date),
+      endDate: day(event.end_date || event.event_date),
+      eventStatus: 'https://schema.org/EventScheduled',
+      location: event.location ? { '@type': 'Place', name: event.location, address: event.location } : undefined,
+      image: event.photo_url ? [SLICNA_API.mediaUrl(event.photo_url)] : undefined,
+      description: event.summary || undefined,
+      organizer: SLICNA.ORGANIZATION,
+      offers: localFees.length ? {
+        '@type': 'Offer',
+        price: String(Math.min(...localFees)),
+        priceCurrency: 'LKR',
+        availability: event.registration_open ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
+      } : undefined,
+    },
+  });
+
   if (isCpd && !free) {
     const fees = document.getElementById('event-fees');
     const lines = [
